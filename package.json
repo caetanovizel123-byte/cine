@@ -1,0 +1,9 @@
+{
+  "name": "cine-top-24hrs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LP CINE TOP 24hrs — site estático (HTML/CSS/JS + Supabase client-side), sem dependências. O build só copia os arquivos servidos para out/ (o importador da Hostinger exige package.json).",
+  "scripts": {
+    "build": "rm -rf out && mkdir -p out && cp -r index.html cinetop.html preview.html admin.html app-config.js assets .htaccess out/"
+  }
+}

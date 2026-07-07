@@ -1,0 +1,12 @@
+.vercel
+
+# macOS / SSD exFAT
+._*
+.DS_Store
+
+# local
+.claude/
+.mcp.json
+
+# gerado pelo build de cópia (a Hostinger gera na hora do deploy)
+out/

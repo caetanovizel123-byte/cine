@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Painel — CINE TOP 24hrs</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/png" href="assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#070309; --bg-1:#0e0718; --bg-2:#160a28;
+    --ink:#f5f5f5; --ink-2:#cfcad8; --ink-3:#948fa6; --ink-4:#5e596b;
+    --purple:#a020f0; --purple-2:#8b00ff; --purple-glow:#c77dff;
+    --line:rgba(199,125,255,.16); --line-strong:rgba(199,125,255,.34);
+    --card:rgba(20,10,36,.72);
+    --green:#7ee787; --red:#ff6b6b; --gold:#f0c14b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg-0);color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:
+    radial-gradient(900px 600px at 12% 0%, rgba(139,0,255,.22), transparent 60%),
+    radial-gradient(800px 500px at 100% 10%, rgba(199,125,255,.12), transparent 65%),
+    linear-gradient(180deg,#070309,#0a0518 60%,#070309)}
+  a{color:var(--purple-glow)}
+  button{font-family:inherit;cursor:pointer;border:0}
+  input,select{font-family:inherit}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* ---------- LOGIN ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:38px 30px;backdrop-filter:blur(14px);
+    box-shadow:0 40px 90px -30px rgba(139,0,255,.5)}
+  .login-card .logo{width:74px;height:74px;border-radius:50%;margin:0 auto 18px;display:block;
+    box-shadow:0 0 44px rgba(160,32,240,.5),0 0 0 1px rgba(199,125,255,.4) inset}
+  .login-card h1{font-family:'Bebas Neue',sans-serif;letter-spacing:.06em;font-size:26px;
+    text-align:center;margin:0 0 4px}
+  .login-card .sub{text-align:center;color:var(--ink-3);font-size:12px;
+    letter-spacing:.18em;text-transform:uppercase;margin-bottom:26px;font-family:'JetBrains Mono',monospace}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-3);margin-bottom:7px;font-weight:600}
+  .field input,.field select{width:100%;padding:13px 14px;border-radius:11px;
+    background:rgba(7,4,18,.7);border:1px solid var(--line-strong);color:var(--ink);font-size:15px;
+    transition:border-color .2s ease}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--purple-glow)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 20px;border-radius:11px;font-weight:700;font-size:14px;letter-spacing:.03em;
+    background:linear-gradient(135deg,#a020f0,#8b00ff);color:#fff;
+    box-shadow:0 12px 30px -8px rgba(139,0,255,.6);transition:transform .15s ease,filter .15s ease}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.full{width:100%}
+  .btn.ghost{background:transparent;border:1px solid var(--line-strong);color:var(--ink-2);
+    box-shadow:none;font-weight:600}
+  .btn.ghost:hover{border-color:var(--purple-glow);color:#fff}
+  .btn.sm{padding:9px 14px;font-size:12px;border-radius:9px}
+  .msg{margin-top:14px;font-size:13px;text-align:center;min-height:18px}
+  .msg.err{color:var(--red)}
+  .msg.ok{color:var(--green)}
+
+  /* ---------- APP ---------- */
+  .app{display:none;max-width:1200px;margin:0 auto;padding:0 22px 80px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:18px 0;position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,rgba(7,3,9,.96),rgba(7,3,9,.75));
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin-bottom:8px}
+  .topbar .brand{display:flex;align-items:center;gap:12px}
+  .topbar .brand img{width:42px;height:42px;border-radius:50%;
+    box-shadow:0 0 24px rgba(160,32,240,.5)}
+  .topbar .brand .t{font-family:'Bebas Neue',sans-serif;letter-spacing:.06em;font-size:19px;line-height:1}
+  .topbar .brand .t span{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;
+    letter-spacing:.26em;color:var(--purple-glow);margin-top:4px}
+  .topbar .who{font-size:12px;color:var(--ink-3);text-align:right}
+
+  .tabs-main{display:flex;gap:8px;margin:22px 0 6px;flex-wrap:wrap}
+  .tab-main{padding:11px 20px;border-radius:11px;background:rgba(20,10,36,.6);
+    border:1px solid var(--line);color:var(--ink-3);font-weight:700;font-size:13px;
+    letter-spacing:.04em;transition:all .2s ease}
+  .tab-main.active{background:linear-gradient(135deg,#a020f0,#8b00ff);color:#fff;
+    border-color:transparent;box-shadow:0 10px 26px -8px rgba(139,0,255,.6)}
+
+  .section{display:none}
+  .section.active{display:block}
+  .section-intro{color:var(--ink-3);font-size:14px;margin:18px 0 6px;line-height:1.5}
+
+  .subtabs{display:flex;gap:6px;margin:18px 0;flex-wrap:wrap}
+  .subtab{padding:9px 16px;border-radius:9px;background:rgba(20,10,36,.6);
+    border:1px solid var(--line);color:var(--ink-3);font-size:12px;font-weight:600;
+    font-family:'JetBrains Mono',monospace;letter-spacing:.08em;transition:all .2s ease}
+  .subtab.active{background:rgba(160,32,240,.22);border-color:var(--line-strong);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:18px;margin-top:12px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;display:flex;flex-direction:column;gap:10px}
+  .item .thumb{position:relative;aspect-ratio:2/3;border-radius:11px;overflow:hidden;
+    background:#0a0414;border:1px solid var(--line)}
+  .item.cat .thumb{aspect-ratio:2/3}
+  .item .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .item .thumb .gradient{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .item .thumb .gradient svg{width:54px;height:54px;stroke:#fff;fill:none;stroke-width:1.4;
+    stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+  .item .thumb .uploading{position:absolute;inset:0;background:rgba(7,3,9,.78);
+    display:none;align-items:center;justify-content:center;font-size:12px;color:var(--purple-glow);
+    font-family:'JetBrains Mono',monospace;letter-spacing:.1em}
+  .item .thumb .uploading.on{display:flex}
+  .item .row2{display:flex;gap:8px}
+  .item .row2 > *{flex:1}
+  .item label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-4);margin-bottom:5px;font-weight:700}
+  .item input,.item select{width:100%;padding:9px 10px;border-radius:9px;
+    background:rgba(7,4,18,.8);border:1px solid var(--line);color:var(--ink);font-size:13px}
+  .item input:focus,.item select:focus{outline:none;border-color:var(--purple-glow)}
+  .item .id-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-4);
+    letter-spacing:.06em}
+  .item .actions{display:flex;gap:8px;margin-top:2px}
+  .item .actions .btn{flex:1}
+  .item .stat{font-size:11px;min-height:14px;text-align:center;font-family:'JetBrains Mono',monospace}
+  .item .stat.ok{color:var(--green)}
+  .item .stat.err{color:var(--red)}
+  .item .stat.busy{color:var(--gold)}
+
+  .art-live{background:radial-gradient(circle at 30% 30%,#ff3b3b,#7a0d0d 70%,#1a0202)}
+  .art-stadium{background:radial-gradient(circle at 50% 80%,#1cb56a,#0a3a23 70%,#03110a)}
+  .art-ppv{background:linear-gradient(160deg,#ff8a00 0%,#a02b00 60%,#1a0a02 100%)}
+  .art-soccer{background:radial-gradient(circle at 50% 40%,#2563eb,#0a1f4d 70%,#02071a)}
+  .art-stream-a{background:linear-gradient(160deg,#1e3a8a 0%,#4f46e5 100%)}
+  .art-stream-b{background:linear-gradient(160deg,#0c4a6e 0%,#0369a1 100%)}
+  .art-cinema{background:radial-gradient(circle at 70% 30%,#6d28d9,#1e1247 70%,#07041a)}
+  .art-novelas{background:linear-gradient(160deg,#fbbf24 0%,#b45309 100%)}
+  .art-news{background:linear-gradient(160deg,#dc2626 0%,#450a0a 100%)}
+  .art-doc{background:radial-gradient(circle at 30% 50%,#0ea5e9,#0c4a6e 70%,#03192e)}
+
+  .loading{text-align:center;color:var(--ink-3);padding:50px 0;font-family:'JetBrains Mono',monospace;
+    font-size:13px;letter-spacing:.1em}
+  .hidden-file{display:none}
+  @media (max-width:560px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+    .item{padding:10px}
+    .topbar .who{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div class="login-wrap" id="loginWrap">
+  <form class="login-card" id="loginForm">
+    <img class="logo" src="assets/logo.png" alt="CINE TOP" />
+    <h1>Painel CINE TOP</h1>
+    <div class="sub">Acesso do Administrador</div>
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="username" required />
+    </div>
+    <div class="field">
+      <label for="password">Senha</label>
+      <input type="password" id="password" autocomplete="current-password" required />
+    </div>
+    <button class="btn full" type="submit" id="loginBtn">Entrar</button>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+</div>
+
+<!-- ========== APP ========== -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="brand">
+      <img src="assets/logo.png" alt="" />
+      <div class="t">CINE TOP<span>PAINEL ADMIN</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="who" id="whoami"></div>
+      <button class="btn ghost sm" id="logoutBtn">Sair</button>
+    </div>
+  </div>
+
+  <div class="tabs-main">
+    <button class="tab-main active" data-section="movies">Filmes</button>
+    <button class="tab-main" data-section="cats">Categorias</button>
+  </div>
+
+  <!-- FILMES -->
+  <div class="section active" id="section-movies">
+    <p class="section-intro">
+      Edite os filmes que aparecem na seção <strong>Filmes Populares</strong>. Troque a imagem,
+      ajuste título, nota, ano e selos. Clique em <strong>Salvar</strong> em cada card após editar.
+    </p>
+    <div class="subtabs" id="movieSubtabs">
+      <button class="subtab active" data-tab="top">🔥 Em Alta</button>
+      <button class="subtab" data-tab="lanc">✨ Lançamentos</button>
+      <button class="subtab" data-tab="series">📺 Séries</button>
+    </div>
+    <div class="grid" id="moviesGrid"><div class="loading">Carregando…</div></div>
+  </div>
+
+  <!-- CATEGORIAS -->
+  <div class="section" id="section-cats">
+    <p class="section-intro">
+      Edite os cards de <strong>Categorias</strong>. Você pode trocar a arte por uma imagem própria
+      ou manter o fundo gradiente com ícone. Ajuste rótulo, nome e o selo de canto.
+    </p>
+    <div class="grid" id="catsGrid"><div class="loading">Carregando…</div></div>
+  </div>
+</div>
+
+<input type="file" id="filePicker" class="hidden-file" accept="image/*" />
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app-config.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+
+  var BADGES   = ["", "EM ALTA", "TOP 10", "NOVO", "HD", "SUB", "DUB", "LANÇAMENTO", "LEGENDADO", "DUBLADO"];
+  var QUALITY  = ["4K HDR", "4K", "FHD", "HD", "SD"];
+  var ARTS     = ["art-ppv","art-stadium","art-live","art-soccer","art-stream-a","art-stream-b","art-cinema","art-novelas","art-news","art-doc"];
+  var ICON_KEYS= ["Boxing","Trophy","Ball","Film","Stream","Heart","News","Globe","Tv","Catalog"];
+
+  var ICONS = {
+    Catalog:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/>',
+    Tv:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M7 22h10M12 19v3"/>',
+    Film:'<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/>',
+    Trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>',
+    Ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3l3 4-1 5-5 1-3-4 2-5z"/>',
+    Stream:'<path d="M4 8c4-4 12-4 16 0"/><path d="M7 12c2.5-2.5 7.5-2.5 10 0"/><circle cx="12" cy="17" r="1.5"/>',
+    News:'<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 9h4v7a3 3 0 0 1-3 3h-1M7 9h6M7 13h6M7 17h4"/>',
+    Globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    Heart:'<path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/>',
+    Boxing:'<path d="M8 7h7a3 3 0 0 1 3 3v3l-3 3H9l-3-3V10a3 3 0 0 1 2-2.8z"/><path d="M9 13h6"/>'
+  };
+  function iconSvg(k){ return '<svg viewBox="0 0 24 24">' + (ICONS[k] || ICONS.Film) + '</svg>'; }
+
+  var el = function(id){ return document.getElementById(id); };
+  function opts(list, sel){
+    return list.map(function(v){
+      return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + (v || '— nenhum —') + '</option>';
+    }).join("");
+  }
+
+  /* ================= AUTH ================= */
+  var loginForm = el("loginForm");
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = el("loginBtn"), msg = el("loginMsg");
+    msg.className = "msg"; msg.textContent = "";
+    btn.disabled = true; btn.textContent = "Entrando…";
+    sb.auth.signInWithPassword({
+      email: el("email").value.trim(),
+      password: el("password").value
+    }).then(function(res){
+      btn.disabled = false; btn.textContent = "Entrar";
+      if (res.error){
+        msg.className = "msg err";
+        msg.textContent = "E-mail ou senha incorretos.";
+        return;
+      }
+      showApp(res.data.user);
+    });
+  });
+
+  el("logoutBtn").addEventListener("click", function(){
+    sb.auth.signOut().then(function(){ location.reload(); });
+  });
+
+  function showApp(user){
+    el("loginWrap").style.display = "none";
+    el("app").style.display = "block";
+    el("whoami").textContent = user ? user.email : "";
+    loadMovies();
+    loadCategories();
+  }
+
+  /* main tabs */
+  document.querySelectorAll(".tab-main").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".tab-main").forEach(function(x){ x.classList.remove("active"); });
+      b.classList.add("active");
+      document.querySelectorAll(".section").forEach(function(s){ s.classList.remove("active"); });
+      el("section-" + b.dataset.section).classList.add("active");
+    });
+  });
+
+  /* ================= UPLOAD HELPER ================= */
+  // Opens the file picker and resolves with the chosen File.
+  var picker = el("filePicker");
+  function pickFile(){
+    return new Promise(function(resolve){
+      picker.value = "";
+      picker.onchange = function(){ resolve(picker.files && picker.files[0] ? picker.files[0] : null); };
+      picker.click();
+    });
+  }
+  function uploadImage(file, path){
+    var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    var fullPath = path + "." + ext;
+    return sb.storage.from("posters").upload(fullPath, file, {
+      upsert: true, contentType: file.type || "image/jpeg"
+    }).then(function(res){
+      if (res.error) throw res.error;
+      var pub = sb.storage.from("posters").getPublicUrl(fullPath);
+      return pub.data.publicUrl + "?v=" + Date.now();
+    });
+  }
+
+  /* ================= MOVIES ================= */
+  var moviesData = { top: [], lanc: [], series: [] };
+  var currentTab = "top";
+
+  function loadMovies(){
+    sb.from("movies").select("*").order("position").then(function(res){
+      if (res.error){ el("moviesGrid").innerHTML = '<div class="loading">Erro ao carregar.</div>'; return; }
+      moviesData = { top: [], lanc: [], series: [] };
+      res.data.forEach(function(m){
+        if (!moviesData[m.tab]) moviesData[m.tab] = [];
+        moviesData[m.tab].push(m);
+      });
+      renderMovies();
+    });
+  }
+
+  document.querySelectorAll("#movieSubtabs .subtab").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("#movieSubtabs .subtab").forEach(function(x){ x.classList.remove("active"); });
+      b.classList.add("active");
+      currentTab = b.dataset.tab;
+      renderMovies();
+    });
+  });
+
+  function renderMovies(){
+    var grid = el("moviesGrid");
+    grid.innerHTML = "";
+    var list = moviesData[currentTab] || [];
+    list.forEach(function(m){
+      var card = document.createElement("div");
+      card.className = "item";
+      card.innerHTML =
+        '<div class="thumb"><img alt=""/><div class="uploading">Enviando…</div></div>' +
+        '<div class="id-tag" data-f="id"></div>' +
+        '<button class="btn ghost sm" data-act="img">Trocar imagem</button>' +
+        '<div><label>Título (opcional)</label><input data-f="title" type="text" placeholder="Nome do filme"/></div>' +
+        '<div class="row2">' +
+          '<div><label>Nota</label><input data-f="rating" type="number" step="0.1" min="0" max="10"/></div>' +
+          '<div><label>Ano</label><input data-f="year" type="number" min="1900" max="2100"/></div>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div><label>Selo</label><select data-f="badge">' + opts(BADGES, m.badge) + '</select></div>' +
+          '<div><label>Qualidade</label><select data-f="quality">' + opts(QUALITY, m.quality) + '</select></div>' +
+        '</div>' +
+        '<div class="actions"><button class="btn sm" data-act="save">Salvar</button></div>' +
+        '<div class="stat"></div>';
+      card.querySelector('.thumb img').src = m.image_url;
+      card.querySelector('[data-f="id"]').textContent = m.id;
+      card.querySelector('[data-f="title"]').value = m.title || "";
+      card.querySelector('[data-f="rating"]').value = m.rating;
+      card.querySelector('[data-f="year"]').value = m.year;
+
+      var stat = card.querySelector(".stat");
+
+      card.querySelector('[data-act="img"]').addEventListener("click", function(){
+        pickFile().then(function(file){
+          if (!file) return;
+          var up = card.querySelector(".uploading");
+          up.classList.add("on");
+          stat.className = "stat busy"; stat.textContent = "Enviando imagem…";
+          uploadImage(file, "movies/" + m.id).then(function(url){
+            return sb.from("movies").update({ image_url: url, updated_at: new Date().toISOString() })
+              .eq("id", m.id).then(function(r){
+                if (r.error) throw r.error;
+                m.image_url = url;
+                card.querySelector(".thumb img").src = url;
+                up.classList.remove("on");
+                stat.className = "stat ok"; stat.textContent = "Imagem atualizada ✓";
+              });
+          }).catch(function(err){
+            up.classList.remove("on");
+            stat.className = "stat err"; stat.textContent = "Erro: " + (err.message || "falhou");
+          });
+        });
+      });
+
+      card.querySelector('[data-act="save"]').addEventListener("click", function(){
+        var btn = this; btn.disabled = true;
+        stat.className = "stat busy"; stat.textContent = "Salvando…";
+        var patch = {
+          title:   card.querySelector('[data-f="title"]').value.trim(),
+          rating:  parseFloat(card.querySelector('[data-f="rating"]').value) || 0,
+          year:    parseInt(card.querySelector('[data-f="year"]').value, 10) || 2026,
+          badge:   card.querySelector('[data-f="badge"]').value,
+          quality: card.querySelector('[data-f="quality"]').value,
+          updated_at: new Date().toISOString()
+        };
+        sb.from("movies").update(patch).eq("id", m.id).then(function(r){
+          btn.disabled = false;
+          if (r.error){ stat.className = "stat err"; stat.textContent = "Erro ao salvar."; return; }
+          Object.assign(m, patch);
+          stat.className = "stat ok"; stat.textContent = "Salvo ✓";
+        });
+      });
+
+      grid.appendChild(card);
+    });
+    if (!list.length) grid.innerHTML = '<div class="loading">Nenhum filme nesta aba.</div>';
+  }
+
+  /* ================= CATEGORIES ================= */
+  function loadCategories(){
+    sb.from("categories").select("*").order("position").then(function(res){
+      var grid = el("catsGrid");
+      if (res.error){ grid.innerHTML = '<div class="loading">Erro ao carregar.</div>'; return; }
+      grid.innerHTML = "";
+      res.data.forEach(function(c){
+        grid.appendChild(catCard(c));
+      });
+    });
+  }
+
+  function catThumbHtml(c){
+    if (c.image_url){
+      return '<img alt="" src="' + c.image_url + '"/>';
+    }
+    return '<div class="gradient ' + (c.art_class || "art-cinema") + '">' + iconSvg(c.icon) + '</div>';
+  }
+
+  function catCard(c){
+    var card = document.createElement("div");
+    card.className = "item cat";
+    card.innerHTML =
+      '<div class="thumb"><div class="thumb-inner"></div><div class="uploading">Enviando…</div></div>' +
+      '<div class="id-tag"></div>' +
+      '<div class="row2">' +
+        '<button class="btn ghost sm" data-act="img">Trocar arte</button>' +
+        '<button class="btn ghost sm" data-act="clear">Usar gradiente</button>' +
+      '</div>' +
+      '<div><label>Rótulo (linha de cima)</label><input data-f="cat_label" type="text"/></div>' +
+      '<div><label>Nome (destaque)</label><input data-f="name" type="text"/></div>' +
+      '<div class="row2">' +
+        '<div><label>Selo de canto</label><input data-f="tag" type="text"/></div>' +
+        '<div><label>Ícone</label><select data-f="icon">' + opts(ICON_KEYS, c.icon) + '</select></div>' +
+      '</div>' +
+      '<div><label>Cor do gradiente</label><select data-f="art_class">' + opts(ARTS, c.art_class) + '</select></div>' +
+      '<div class="actions"><button class="btn sm" data-act="save">Salvar</button></div>' +
+      '<div class="stat"></div>';
+
+    function paintThumb(){
+      card.querySelector(".thumb-inner").outerHTML =
+        '<div class="thumb-inner" style="width:100%;height:100%">' + catThumbHtml(c) + '</div>';
+    }
+    paintThumb();
+    card.querySelector(".id-tag").textContent = c.id;
+    card.querySelector('[data-f="cat_label"]').value = c.cat_label || "";
+    card.querySelector('[data-f="name"]').value = c.name || "";
+    card.querySelector('[data-f="tag"]').value = c.tag || "";
+
+    var stat = card.querySelector(".stat");
+
+    card.querySelector('[data-act="img"]').addEventListener("click", function(){
+      pickFile().then(function(file){
+        if (!file) return;
+        var up = card.querySelector(".uploading");
+        up.classList.add("on");
+        stat.className = "stat busy"; stat.textContent = "Enviando arte…";
+        uploadImage(file, "categories/" + c.id).then(function(url){
+          return sb.from("categories").update({ image_url: url, updated_at: new Date().toISOString() })
+            .eq("id", c.id).then(function(r){
+              if (r.error) throw r.error;
+              c.image_url = url;
+              paintThumb();
+              up.classList.remove("on");
+              stat.className = "stat ok"; stat.textContent = "Arte atualizada ✓";
+            });
+        }).catch(function(err){
+          up.classList.remove("on");
+          stat.className = "stat err"; stat.textContent = "Erro: " + (err.message || "falhou");
+        });
+      });
+    });
+
+    card.querySelector('[data-act="clear"]').addEventListener("click", function(){
+      stat.className = "stat busy"; stat.textContent = "Removendo imagem…";
+      sb.from("categories").update({ image_url: null, updated_at: new Date().toISOString() })
+        .eq("id", c.id).then(function(r){
+          if (r.error){ stat.className = "stat err"; stat.textContent = "Erro."; return; }
+          c.image_url = null;
+          paintThumb();
+          stat.className = "stat ok"; stat.textContent = "Voltou ao gradiente ✓";
+        });
+    });
+
+    card.querySelector('[data-act="save"]').addEventListener("click", function(){
+      var btn = this; btn.disabled = true;
+      stat.className = "stat busy"; stat.textContent = "Salvando…";
+      var patch = {
+        cat_label: card.querySelector('[data-f="cat_label"]').value.trim(),
+        name:      card.querySelector('[data-f="name"]').value.trim(),
+        tag:       card.querySelector('[data-f="tag"]').value.trim(),
+        icon:      card.querySelector('[data-f="icon"]').value,
+        art_class: card.querySelector('[data-f="art_class"]').value,
+        updated_at: new Date().toISOString()
+      };
+      sb.from("categories").update(patch).eq("id", c.id).then(function(r){
+        btn.disabled = false;
+        if (r.error){ stat.className = "stat err"; stat.textContent = "Erro ao salvar."; return; }
+        Object.assign(c, patch);
+        if (!c.image_url) paintThumb();
+        stat.className = "stat ok"; stat.textContent = "Salvo ✓";
+      });
+    });
+
+    return card;
+  }
+
+  /* ================= BOOT ================= */
+  sb.auth.getSession().then(function(res){
+    if (res.data && res.data.session){
+      showApp(res.data.session.user);
+    }
+  });
+})();
+</script>
+</body>
+</html>
